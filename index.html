@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سَرْد — منصة الروايات والقصص</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09070f;
+      --surface: #130f20;
+      --surface-2: #1c1530;
+      --border: rgba(168, 85, 247, 0.25);
+      --text: #f3efff;
+      --muted: #b6a8d6;
+      --accent: #9333ea;
+      --accent-2: #c084fc;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --reader-font: 'Cairo', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1f103a 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(9, 7, 15, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: var(--accent-2);
+      cursor: pointer;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, select, input, textarea {
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+    }
+    button {
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+    button:hover { background: #291d47; }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #6b21a8);
+      border-color: transparent;
+      font-weight: 700;
+    }
+    button.danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
+    main { max-width: 1060px; margin: 0 auto; padding: 20px 16px 64px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .chip.active {
+      background: var(--accent);
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: start; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(147, 51, 234, 0.22);
+      color: var(--accent-2);
+    }
+    .muted { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+    .reader {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .reader-body {
+      font-family: var(--reader-font);
+      font-size: 1.15rem;
+      line-height: 2.05;
+      white-space: pre-wrap;
+      margin-top: 16px;
+      color: #f8f5ff;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: grid;
+      gap: 12px;
+    }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    textarea { min-height: 160px; resize: vertical; line-height: 1.7; }
+    .status { font-size: 0.88rem; color: var(--ok); }
+    .hidden { display: none !important; }
+    .chapter-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" onclick="switchView('library')">✦ سَرْد</div>
+    <div class="actions">
+      <button onclick="switchView('library')">المكتبة</button>
+      <button onclick="switchView('favorites')">المفضلة</button>
+      <button class="primary" onclick="openOwnerAuth()">لوحة المالك</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-library">
+      <div class="toolbar" id="category-bar"></div>
+      <div class="grid" id="novels-grid"></div>
+    </section>
+
+    <section id="view-reader" class="hidden">
+      <div class="toolbar">
+        <button onclick="switchView('library')">← العودة للمكتبة</button>
+        <select id="chapter-select" onchange="selectChapter(Number(this.value))"></select>
+        <select id="font-select" onchange="changeFont(this.value)">
+          <option value="'Cairo', sans-serif">خط القاهرة</option>
+          <option value="'Tajawal', sans-serif">خط تجوال</option>
+          <option value="'IBM Plex Sans Arabic', sans-serif">خط IBM Plex</option>
+          <option value="'Amiri', serif">خط أميري</option>
+        </select>
+        <button id="fav-btn" onclick="toggleFavoriteCurrent()">♡ مفضلة</button>
+      </div>
+      <article class="reader">
+        <div class="badge" id="reader-category"></div>
+        <h1 id="reader-title" style="margin:8px 0 4px;"></h1>
+        <div class="muted" id="reader-chapter-title"></div>
+        <div class="reader-body" id="reader-content"></div>
+      </article>
+    </section>
+
+    <section id="view-owner" class="hidden">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
+          <h2 style="margin:0;">لوحة تحكم المالك</h2>
+          <span class="status" id="owner-status"></span>
+        </div>
+
+        <div class="row">
+          <select id="owner-novel-select" onchange="loadNovelIntoForm()"></select>
+          <button onclick="startNewNovel()">+ رواية جديدة</button>
+          <button class="danger" onclick="deleteCurrentNovel()">حذف الرواية</button>
+        </div>
+
+        <div class="row">
+          <input id="novel-title" placeholder="عنوان الرواية" />
+          <select id="novel-category">
+            <option value="التاريخي">التاريخي</option>
+            <option value="الخيال">الخيال</option>
+            <option value="العلوم">العلوم</option>
+            <option value="الغموض">الغموض</option>
+            <option value="الدراما">الدراما</option>
+          </select>
+        </div>
+        <textarea id="novel-summary" style="min-height:80px;" placeholder="نبذة مختصرة عن الرواية"></textarea>
+
+        <h3 style="margin:6px 0 0;">إدارة الفصول</h3>
+        <div id="chapters-list" style="display:grid; gap:8px;"></div>
+        <input id="chapter-title" placeholder="عنوان الفصل (مثال: الفصل الأول)" />
+        <textarea id="chapter-body" placeholder="اكتب نص الفصل هنا..."></textarea>
+
+        <div class="actions">
+          <button class="primary" onclick="saveNovelAndChapter()">حفظ الرواية / الفصل</button>
+          <button onclick="exportData()">تصدير نسخة JSON</button>
+          <button onclick="resetDemoData()">استعادة الافتراضي</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'sard_novels_v1';
+    const FAV_KEY = 'sard_favs_v1';
+    const PROGRESS_KEY = 'sard_progress_v1';
+    const OWNER_PASS = 'sard2026';
+
+    const CATEGORIES = ['الكل', 'التاريخي', 'الخيال', 'العلوم', 'الغموض', 'الدراما'];
+
+    const DEFAULT_NOVELS = [
+      {
+        id: 'n1',
+        title: 'ظلال المدينة المنسية',
+        category: 'الغموض',
+        summary: 'محقق يتتبع رسائل قديمة تظهر كل منتصف ليل في أزقة المدينة.',
+        chapters: [
+          { title: 'الفصل 1: الرسالة الأولى', body: 'لم يكن في الظرف طابع بريدي، بل ختم بنفسجي باهت يشبه عيناً مفتوحة.\nفتح الدفتر ووجد سطراً واحداً: ابدأ من الساعة الثالثة.' },
+          { title: 'الفصل 2: خلف الجدار', body: 'خلف الجص القديم كانت هناك غرفة لم تُفتح منذ أربعين عاماً.' }
+        ]
+      },
+      {
+        id: 'n2',
+        title: 'سجل النجوم الأخيرة',
+        category: 'الخيال',
+        summary: 'رحلة استكشاف على متن سفينة تبحث عن موطن صالح للحياة.',
+        chapters: [
+          { title: 'الفصل 1: إقلاع في العتمة', body: 'انطفأت أضواء المحطة وبقي نور السديم يلوّح لنا من بعيد.' }
+        ]
+      }
+    ];
+
+    let novels = loadJSON(STORAGE_KEY, DEFAULT_NOVELS);
+    let favorites = new Set(loadJSON(FAV_KEY, []));
+    let progress = loadJSON(PROGRESS_KEY, {});
+    let activeCategory = 'الكل';
+    let onlyFavorites = false;
+    let currentNovelId = novels[0]?.id || null;
+    let currentChapterIndex = 0;
+    let ownerUnlocked = false;
+    let editingChapterIdx = null;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveAll() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(novels));
+      localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    }
+
+    function switchView(view) {
+      document.getElementById('view-library').classList.toggle('hidden', view !== 'library' && view !== 'favorites');
+      document.getElementById('view-reader').classList.toggle('hidden', view !== 'reader');
+      document.getElementById('view-owner').classList.toggle('hidden', view !== 'owner');
+      if (view === 'library') { onlyFavorites = false; renderLibrary(); }
+      if (view === 'favorites') { onlyFavorites = true; renderLibrary(); }
+      if (view === 'owner') renderOwnerSelect();
+    }
+
+    function renderLibrary() {
+      const bar = document.getElementById('category-bar');
+      bar.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (activeCategory === cat ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = () => { activeCategory = cat; renderLibrary(); };
+        bar.appendChild(btn);
+      });
+
+      const grid = document.getElementById('novels-grid');
+      const list = novels.filter(n => {
+        const catOk = activeCategory === 'الكل' || n.category === activeCategory;
+        const favOk = !onlyFavorites || favorites.has(n.id);
+        return catOk && favOk;
+      });
+
+      if (!list.length) {
+        grid.innerHTML = '<p class="muted">لا توجد روايات مطابقة للعرض حالياً.</p>';
+        return;
+      }
+
+      grid.innerHTML = list.map(n => {
+        const savedCh = progress[n.id] ?? 0;
+        const isFav = favorites.has(n.id);
+        return `
+          <div class="card">
+            <div class="card-top">
+              <span class="badge">${escapeHTML(n.category)}</span>
+              <button onclick="toggleFav('${n.id}')">${isFav ? '♥' : '♡'}</button>
+            </div>
+            <h3 style="margin:0;">${escapeHTML(n.title)}</h3>
+            <p class="muted" style="margin:0;">${escapeHTML(n.summary || '')}</p>
+            <div class="muted">الفصول: ${n.chapters.length} • آخر فصل: ${savedCh + 1}</div>
+            <button class="primary" onclick="openReader('${n.id}', ${savedCh})">متابعة القراءة</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleFav(id) {
+      if (favorites.has(id)) favorites.delete(id);
+      else favorites.add(id);
+      saveAll();
+      renderLibrary();
+      updateFavBtn();
+    }
+
+    function toggleFavoriteCurrent() {
+      if (currentNovelId) toggleFav(currentNovelId);
+    }
+
+    function openReader(novelId, chIdx = 0) {
+      const novel = novels.find(n => n.id === novelId);
+      if (!novel) return;
+      currentNovelId = novel.id;
+      currentChapterIndex = Math.min(Math.max(chIdx, 0), Math.max(novel.chapters.length - 1, 0));
+      progress[novel.id] = currentChapterIndex;
+      saveAll();
+
+      const sel = document.getElementById('chapter-select');
+      sel.innerHTML = novel.chapters.map((c, i) => `<option value="${i}">${escapeHTML(c.title || `الفصل ${i + 1}`)}</option>`).join('');
+      sel.value = String(currentChapterIndex);
+
+      document.getElementById('reader-category').textContent = novel.category;
+      document.getElementById('reader-title').textContent = novel.title;
+      renderChapterBody(novel);
+      updateFavBtn();
+      switchView('reader');
+    }
+
+    function selectChapter(idx) {
+      const novel = novels.find(n => n.id === currentNovelId);
+      if (!novel) return;
+      currentChapterIndex = idx;
+      progress[novel.id] = idx;
+      saveAll();
+      renderChapterBody(novel);
+    }
+
+    function renderChapterBody(novel) {
+      const ch = novel.chapters[currentChapterIndex] || { title: 'لا يوجد فصل بعد', body: '' };
+      document.getElementById('reader-chapter-title').textContent = ch.title;
+      document.getElementById('reader-content').textContent = ch.body;
+    }
+
+    function changeFont(fontVal) {
+      document.documentElement.style.setProperty('--reader-font', fontVal);
+    }
+
+    function updateFavBtn() {
+      const btn = document.getElementById('fav-btn');
+      btn.textContent = favorites.has(currentNovelId) ? '♥ في المفضلة' : '♡ مفضلة';
+    }
+
+    function openOwnerAuth() {
+      if (ownerUnlocked) { switchView('owner'); return; }
+      const code = prompt('أدخل رمز الدخول للوحة المالك:');
+      if (code === OWNER_PASS) {
+        ownerUnlocked = true;
+        switchView('owner');
+      } else if (code !== null) {
+        alert('رمز الدخول غير صحيح.');
+      }
+    }
+
+    function renderOwnerSelect() {
+      const sel = document.getElementById('owner-novel-select');
+      sel.innerHTML = novels.map(n => `<option value="${n.id}">${escapeHTML(n.title)}</option>`).join('');
+      if (novels.length) {
+        sel.value = currentNovelId && novels.some(n => n.id === currentNovelId) ? currentNovelId : novels[0].id;
+        loadNovelIntoForm();
+      } else {
+        startNewNovel();
+      }
+    }
+
+    function startNewNovel() {
+      currentNovelId = null;
+      editingChapterIdx = null;
+      document.getElementById('novel-title').value = '';
+      document.getElementById('novel-category').value = 'الخيال';
+      document.getElementById('novel-summary').value = '';
+      document.getElementById('chapter-title').value = '';
+      document.getElementById('chapter-body').value = '';
+      document.getElementById('chapters-list').innerHTML = '<div class="muted">رواية جديدة — أضف أول فصل ثم احفظ.</div>';
+      document.getElementById('owner-status').textContent = 'وضع إضافة رواية جديدة';
+    }
+
+    function loadNovelIntoForm() {
+      const id = document.getElementById('owner-novel-select').value;
+      const novel = novels.find(n => n.id === id);
+      if (!novel) return;
+      currentNovelId = novel.id;
+      editingChapterIdx = null;
+      document.getElementById('novel-title').value = novel.title;
+      document.getElementById('novel-category').value = novel.category;
+      document.getElementById('novel-summary').value = novel.summary || '';
+      document.getElementById('chapter-title').value = '';
+      document.getElementById('chapter-body').value = '';
+      renderChaptersList(novel);
+      document.getElementById('owner-status').textContent = '';
+    }
+
+    function renderChaptersList(novel) {
+      const box = document.getElementById('chapters-list');
+      if (!novel.chapters.length) {
+        box.innerHTML = '<div class="muted">لا توجد فصول بعد.</div>';
+        return;
+      }
+      box.innerHTML = novel.chapters.map((c, i) => `
+        <div class="chapter-item">
+          <span>${escapeHTML(c.title || `الفصل ${i + 1}`)}</span>
+          <div style="display:flex; gap:6px;">
+            <button onclick="editChapter(${i})">تعديل</button>
+            <button class="danger" onclick="deleteChapter(${i})">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editChapter(idx) {
+      const novel = novels.find(n => n.id === currentNovelId);
+      if (!novel || !novel.chapters[idx]) return;
+      editingChapterIdx = idx;
+      document.getElementById('chapter-title').value = novel.chapters[idx].title;
+      document.getElementById('chapter-body').value = novel.chapters[idx].body;
+    }
+
+    function deleteChapter(idx) {
+      const novel = novels.find(n => n.id === currentNovelId);
+      if (!novel) return;
+      novel.chapters.splice(idx, 1);
+      saveAll();
+      renderChaptersList(novel);
+      document.getElementById('owner-status').textContent = 'تم حذف الفصل.';
+    }
+
+    function saveNovelAndChapter() {
+      const title = document.getElementById('novel-title').value.trim();
+      if (!title) { alert('اكتب عنوان الرواية أولاً.'); return; }
+      const category = document.getElementById('novel-category').value;
+      const summary = document.getElementById('novel-summary').value.trim();
+      const chTitle = document.getElementById('chapter-title').value.trim();
+      const chBody = document.getElementById('chapter-body').value;
+
+      let novel = novels.find(n => n.id === currentNovelId);
+      if (!novel) {
+        novel = { id: 'n_' + Date.now(), title, category, summary, chapters: [] };
+        novels.unshift(novel);
+        currentNovelId = novel.id;
+      } else {
+        novel.title = title;
+        novel.category = category;
+        novel.summary = summary;
+      }
+
+      if (chTitle || chBody.trim()) {
+        const chObj = { title: chTitle || `الفصل ${novel.chapters.length + 1}`, body: chBody };
+        if (editingChapterIdx !== null && novel.chapters[editingChapterIdx]) {
+          novel.chapters[editingChapterIdx] = chObj;
+        } else {
+          novel.chapters.push(chObj);
+        }
+      }
+
+      saveAll();
+      renderOwnerSelect();
+      document.getElementById('owner-status').textContent = 'تم الحفظ بنجاح.';
+    }
+
+    function deleteCurrentNovel() {
+      if (!currentNovelId) return;
+      if (!confirm('هل أنت متأكد من حذف هذه الرواية بالكامل؟')) return;
+      novels = novels.filter(n => n.id !== currentNovelId);
+      favorites.delete(currentNovelId);
+      delete progress[currentNovelId];
+      currentNovelId = novels[0]?.id || null;
+      saveAll();
+      renderOwnerSelect();
+      document.getElementById('owner-status').textContent = 'تم حذف الرواية.';
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(novels, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sard-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetDemoData() {
+      if (!confirm('استعادة الروايات الافتراضية؟')) return;
+      novels = JSON.parse(JSON.stringify(DEFAULT_NOVELS));
+      saveAll();
+      renderOwnerSelect();
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    renderLibrary();
+  </script>
+</body>
+</html>
